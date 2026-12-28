@@ -20,17 +20,7 @@ public class MenuOpciones {
 
             do {
 
-                System.out.println("""
-                        ****************************************
-                        *           MENU DE OPCIONES           *
-                        ****************************************
-
-                        1. Consultar un cliente por ID
-                        2. Consultar todos los clientes
-                        3. Salir
-                        """);
-
-                System.out.print("Seleccione una opción: ");
+                showMenu();
 
                 if (!sc.hasNextLine()) {
                     return;
@@ -42,72 +32,13 @@ public class MenuOpciones {
 
                     switch (opcion) {
 
-                        case 1 -> {
+                        case 1 -> executeFindCustomer(sc, repository, getFullName);
 
-                            System.out.print("Ingrese el ID del cliente: ");
+                        case 2 -> executeListCustomers(repository);
 
-                            if (!sc.hasNextLine()) {
-                                return;
-                            }
+                        case 3 -> showExitMessage();
 
-                            int customerId = Integer.parseInt(
-                                    sc.nextLine().trim());
-
-                            if (customerId <= 0) {
-
-                                System.out.println("Identificador inválido");
-
-                                continue;
-                            }
-
-                            Optional<CustomerDTO> customer = repository.executeFindById(customerId);
-
-                            if (customer.isPresent()) {
-
-                                String fullName = getFullName.executeGetFullName(customer.get());
-
-                                System.out.println("Nombre completo: " + fullName);
-
-                            } else {
-
-                                System.out.println("Cliente no encontrado");
-                            }
-                        }
-
-                        case 2 -> {
-
-                            System.out.println("""
-                                    ****************************************
-                                    *          LISTA DE CLIENTES           *
-                                    ****************************************
-                                    """);
-
-                            List<CustomerDTO> customers = repository.executeFindAll();
-
-                            customers.forEach(customer -> {
-
-                                System.out.println(
-                                        customer.getCustomerId() + " | "
-                                                + customer.getFirstName() + " | "
-                                                + customer.getLastName() + " | "
-                                                + customer.getNationality() + " | "
-                                                + customer.getBirthDate());
-
-                            });
-
-                            System.out.println("Total de clientes: " + customers.size());
-                        }
-
-                        case 3 -> {
-
-                            System.out.println("Adiós, hasta la próxima");
-                            System.exit(0);
-                        }
-
-                        default -> {
-
-                            System.out.println("Opción no válida");
-                        }
+                        default -> System.out.println("Opción no válida");
                     }
 
                 } catch (NumberFormatException e) {
@@ -116,12 +47,88 @@ public class MenuOpciones {
 
                 } catch (SQLException e) {
 
-                    System.out.println("Error al consultar la base de datos: " + e.getMessage());
+                    System.out.println("Error de base de datos: " + e.getMessage());
                 }
 
                 System.out.println();
 
             } while (opcion != 3);
         }
+    }
+
+    private static void showMenu() {
+
+        System.out.println("""
+                ****************************************
+                        MENU DE OPCIONES
+                ****************************************
+
+                1. Consultar un cliente por ID
+                2. Consultar todos los clientes
+                3. Salir
+                """);
+
+        System.out.print("Seleccione una opción: ");
+    }
+
+    private static void executeFindCustomer(Scanner sc, CustomerRepository repository, GetFullName getFullName) throws SQLException {
+
+        System.out.print("\n "+"Ingrese el ID del cliente: ");
+
+        if (!sc.hasNextLine()) {
+            return;
+        }
+
+        int customerId = Integer.parseInt(sc.nextLine().trim());
+
+        if (customerId <= 0) {
+            System.out.println("Identificador inválido");
+            return;
+        }
+
+        Optional<CustomerDTO> customer = repository.executeFindById(customerId);
+
+        if (customer.isPresent()) {
+
+            String fullName = getFullName.executeGetFullName(customer.get());
+
+            System.out.println(" ");
+            System.out.println("Nombre completo: " + fullName);
+
+        } else {
+
+            System.out.println(" ");
+            System.out.println("Cliente no encontrado");
+        }
+    }
+
+    private static void executeListCustomers(CustomerRepository repository) throws SQLException {
+
+        System.out.println("""
+                ****************************************
+                        LISTA DE CLIENTES
+                ****************************************
+                """);
+
+        List<CustomerDTO> customers = repository.executeFindAll();
+
+        customers.forEach(customer -> {
+
+            System.out.println(
+                    customer.getCustomerId() + " | "
+                            + customer.getFirstName() + " | "
+                            + customer.getLastName() + " | "
+                            + customer.getNationality() + " | "
+                            + customer.getBirthDate());
+        });
+
+        System.out.println(" ");
+        System.out.println("Total de clientes: " + customers.size());
+    }
+
+    private static void showExitMessage() {
+
+        System.out.println(" ");
+        System.out.println("Adiós, hasta la próxima");
     }
 }

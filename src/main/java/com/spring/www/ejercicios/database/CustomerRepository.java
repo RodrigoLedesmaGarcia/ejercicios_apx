@@ -9,8 +9,7 @@ import java.util.Optional;
 
 public class CustomerRepository {
 
-    public Optional<CustomerDTO> executeFindById(int customerId)
-            throws SQLException {
+    public Optional<CustomerDTO> executeFindById(int customerId) throws SQLException {
 
         String sql = "SELECT * FROM customers WHERE customer_id = ?";
 
